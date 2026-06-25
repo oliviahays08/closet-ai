@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect, useCallback } from 'react';
 
 interface UseHandleStreamResponseProps {
 	onChunk: (content: string) => void;
 	onFinish: (content: string) => void;
 }
 
-export function useHandleStreamResponse({ onChunk, onFinish }: UseHandleStreamResponseProps) {
+function useHandleStreamResponse({ onChunk, onFinish }: UseHandleStreamResponseProps) {
 	const handleStreamResponse = React.useCallback(
 		async (response: Response) => {
 			if (response.body) {
@@ -28,7 +28,14 @@ export function useHandleStreamResponse({ onChunk, onFinish }: UseHandleStreamRe
 		},
 		[onChunk, onFinish]
 	);
-	return handleStreamResponse;
+	const handleStreamResponseRef = React.useRef(handleStreamResponse);
+	useEffect(() => {
+		handleStreamResponseRef.current = handleStreamResponse;
+	}, [handleStreamResponse]);
+	return useCallback(
+		(response: Response) => handleStreamResponseRef.current(response),
+		[]
+	);
 }
 
 export default useHandleStreamResponse;
